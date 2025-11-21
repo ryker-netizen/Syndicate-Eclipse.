@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="fr-RU">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYNAPSE FAILURE. // SYNDICAT ÉCLIPSE</title>
+    <style>
+        /* ОСНОВНЫЕ СТИЛИ */
+        :root {
+            --glitch-color-1: #ff0000;
+            --glitch-color-2: #0000ff;
+            --terminal-green: #0f0;
+            --matrix-speed: 50s;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--terminal-green);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+            min-height: 200vh;
+        }
+
+        /* МАТРИЧНЫЙ ДОЖДЬ */
+        .matrix-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* ЭЛТ ЭФФЕКТ */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255,0,0,0.06), rgba(0,255,0,0.02), rgba(0,0,255,0.06));
+            background-size: 100% 4px, 3px 100%;
+            z-index: 9999;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+            mix-blend-mode: overlay;
+        }
+
+        @keyframes scanline {
+            0% { background-position: 0 0, 0 0; }
+            100% { background-position: 0 100%, 0 0; }
+        }
+
+        /* СЕКЦИИ С ФОНОВЫМИ ИЗОБРАЖЕНИЯМИ */
+        .parallax-section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin: 50px 0;
+        }
+
+        .parallax-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120%;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: -2;
+            opacity: 0.7;
+            filter: grayscale(1) contrast(1.2) brightness(0.4);
+        }
+
+        .parallax-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(0,0,0,0.9), rgba(0,20,0,0.8));
+            z-index: -1;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 800px;
+        }
+
+        /* ПЛАВАЮЩИЙ ТЕКСТ */
+        .floating-text {
+            position: absolute;
+            font-size: 1.2em;
+            color: var(--terminal-green);
+            text-shadow: 0 0 10px currentColor;
+            opacity: 0.8;
+            z-index: 1;
+            transition: transform 0.1s linear;
+            pointer-events: none;
+        }
+
+        /* УМНЫЙ ТЕРМИНАЛ */
+        .terminal {
+            background: #001100;
+            border: 1px solid var(--terminal-green);
+            padding: 20px;
+            margin: 2em 0;
+            position: relative;
+            overflow: hidden;
+            cursor: text;
+            min-height: 200px;
+        }
+
+        .terminal::before {
+            content: ">";
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            color: var(--terminal-green);
+            animation: blink 1s infinite;
+        }
+
+        .terminal-line {
+            margin: 5px 0;
+            padding-left: 20px;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: typeIn 0.5s forwards;
+        }
+
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: var(--terminal-green);
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            width: calc(100% - 30px);
+            margin-left: 20px;
+            outline: none;
+            caret-color: var(--terminal-green);
+            margin-top: 10px;
+        }
+
+        /* ГЛИТЧ-ЭФФЕКТЫ */
+        .scroll-glitch {
+            opacity: 0;
+            transform: translateX(-50px) rotateY(45deg);
+            transition: all 1s cubic-bezier(0.17, 0.85, 0.45, 1);
+        }
+
+        .scroll-glitch.active {
+            opacity: 1;
+            transform: translateX(0) rotateY(0deg);
+        }
+
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            clip: rect(0, 0, 0, 0);
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -1px 0 var(--glitch-color-1);
+            animation: glitch-anim-1 3s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: 1px 0 var(--glitch-color-2);
+            animation: glitch-anim-2 2s infinite linear alternate-reverse;
+        }
+
+        /* АНИМАЦИИ */
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        @keyframes typeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip: rect(42px, 9999px, 44px, 0); }
+            50% { clip: rect(12px, 9999px, 59px, 0); }
+            100% { clip: rect(25px, 9999px, 66px, 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(62px, 9999px, 93px, 0); }
+            50% { clip: rect(44px, 9999px, 51px, 0); }
+            100% { clip: rect(82px, 9999px, 68px, 0); }
+        }
+
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease;
+        }
+
+        .fade-in-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ГЛИТЧ-БЛОКИ */
+        .glitch-box {
+            background: linear-gradient(45deg, #001100, #003300);
+            width: 300px;
+            height: 300px;
+            border: 1px solid #0f0;
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .glitch-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 0, 0.1) 2px, rgba(0, 255, 0, 0.1) 4px);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        @keyframes glitch-scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+            75% { opacity: 0.8; }
+        }
+
+        @keyframes random-flash {
+            0%, 90%, 100% { opacity: 0; }
+            5%, 15%, 25%, 35%, 45%, 55%, 65%, 75%, 85% { opacity: 0.1; }
+            10%, 20%, 30%, 40%, 50%, 60%, 70%, 80% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- МАТРИЧНЫЙ ДОЖДЬ -->
+    <canvas class="matrix-rain" id="matrixCanvas"></canvas>
+    
+    <!-- ЭЛТ ЭФФЕКТ -->
+    <div class="crt-overlay"></div>
+
+    <!-- СЕКЦИЯ 1 - КИБЕРПАНК ГОРОД -->
+    <section class="parallax-section" id="section1">
+        <div class="parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');"></div>
+        <div class="parallax-overlay"></div>
+        
+        <div class="content-wrapper">
+            <h1 class="glitch scroll-glitch" data-text="SYNAPSE FAILURE.">SYNAPSE FAILURE.</h1>
+            
+            <!-- УМНЫЙ ТЕРМИНАЛ -->
+            <div class="terminal">
+                <div class="terminal-line">ИНИЦИАЛИЗАЦИЯ ПРОТОКОЛА ÉCLIPSE...</div>
+                <div class="terminal-line">ЗАГРУЗКА МОДУЛЯ МРАЧНОЙ ЭЛЕГАНТНОСТИ...</div>
+                <div class="terminal-line">ПОДКЛЮЧЕНИЕ К СЕТИ 0xDEADBEEF...</div>
+                <div class="terminal-line" style="animation-delay: 1s">СТАТУС: <span style="color: #0f0;">ПОДКЛЮЧЕНО</span></div>
+                <input type="text" class="terminal-input" placeholder="ВВЕДИТЕ КОМАНДУ...">
+            </div>
+
+            <h3 class="glitch fade-in-up" data-text="0xDEADBEEF: НАЧАЛО АРХИВАЦИИ">0xDEADBEEF: НАЧАЛО АРХИВАЦИИ</h3>
+
+            <!-- Плавающий текст -->
+            <div class="floating-text" style="top: 20%; left: 10%;">ERROR 0x01</div>
+            <div class="floating-text" style="top: 60%; right: 15%;">SYSTEM FAILURE</div>
+            <div class="floating-text" style="bottom: 30%; left: 20%;">MATRIX CORRUPT</div>
+        </div>
+    </section>
+
+    <!-- СЕКЦИЯ 2 - ЭРОЗИЯ МАТРИЦЫ -->
+    <section class="parallax-section" id="section2">
+        <div class="parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');"></div>
+        <div class="parallax-overlay"></div>
+        
+        <div class="content-wrapper">
+            <h3 class="glitch scroll-glitch active" data-text="СБОЙ КАК ПРАВИЛО.">СБОЙ КАК ПРАВИЛО.</h3>
+            
+            <div class="terminal fade-in-up active">
+                <div class="terminal-line">ГЛИТЧ - ЭТО ЕСТЕСТВЕННОЕ СОСТОЯНИЕ СИСТЕМЫ</div>
+                <div class="terminal-line">МЫ РАСТЕМ МЕЖДУ СТРОК, ГДЕ ДАННЫЕ ТЕРЯЮТ ЧЕТКОСТЬ</div>
+            </div>
+
+            <!-- [2] СБОЙ КАК ПРАВИЛО - микробиология -->
+            <div class="video-container fade-in-up active">
+                <div class="glitch-box" style="background: linear-gradient(45deg, #001100, #003300); width: 300px; height: 300px; border: 1px solid #0f0; position: relative; overflow: hidden; margin: 0 auto;">
+                    <!-- Глитч-анимация -->
+                    <div class="glitch-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 0, 0.1) 2px, rgba(0, 255, 0, 0.1) 4px); animation: scan 2s linear infinite;"></div>
+                    
+                    <!-- Движущиеся глитч-линии -->
+                    <div style="position: absolute; top: 0; left: -100%; width: 100%; height: 2px; background: #0f0; box-shadow: 0 0 10px #0f0; animation: glitch-scan 3s infinite;"></div>
+                    <div style="position: absolute; top: 50%; left: -100%; width: 100%; height: 1px; background: #f00; animation: glitch-scan 4s infinite 0.5s;"></div>
+                    <div style="position: absolute; top: 80%; left: -100%; width: 100%; height: 1px; background: #00f; animation: glitch-scan 5s infinite 1s;"></div>
+                    
+                    <!-- Пульсирующий контент -->
+                    <div style="position: relative; z-index: 2; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                        <div style="font-size: 4em; color: #0f0; filter: hue-rotate(90deg); text-shadow: 0 0 20px #0f0; animation: pulse 2s infinite;">🧫</div>
+                        <div style="color: #0f0; margin-top: 10px; font-size: 1.2em; text-shadow: 0 0 10px #0f0;">ERROR 0x05</div>
+                        <div style="color: #666; font-size: 0.8em; animation: flicker 3s infinite;">MATRIX CORRUPTION</div>
+                    </div>
+                    
+                    <!-- Случайные глитч-вспышки -->
+                    <div class="glitch-flash" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0f0; opacity: 0; animation: random-flash 7s infinite;"></div>
+                </div>
+                <div style="text-align: center; font-size: 0.8em; padding: 5px; background: #000; border: 1px solid #333; margin-top: 10px;">
+                    ЭРОЗИЯ МАТРИЦЫ // ЭКСПЕРИМЕНТ 0x05
+                </div>
+            </div>
+
+            <!-- Плавающий текст -->
+            <div class="floating-text" style="top: 15%; right: 10%;">DATA LEAK</div>
+            <div class="floating-text" style="bottom: 40%; left: 5%;">CORRUPTION</div>
+            <div class="floating-text" style="top: 80%; right: 25%;">0xDEADBEEF</div>
+        </div>
+    </section>
+
+    <!-- СЕКЦИЯ 3 - ЭРОЗИЯ ТИШИНЫ -->
+    <section class="parallax-section" id="section3">
+        <div class="parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');"></div>
+        <div class="parallax-overlay"></div>
+        
+        <div class="content-wrapper">
+            <h3 class="glitch scroll-glitch active" data-text="ЭРОЗИЯ ТИШИНЫ.">ЭРОЗИЯ ТИШИНЫ.</h3>
+            
+            <div class="terminal fade-in-up active">
+                <div class="terminal-line">ТИШИНА - ЭТО ЛОЖЬ МЕЖДУ ЗВУКАМИ</div>
+                <div class="terminal-line">МЫ ЗАПОЛНЯЕМ ПУСТОТУ ИСТИННЫМ ХАОСОМ</div>
+            </div>
+
+            <!-- [2.5] ЭРОЗИЯ ТИШИНЫ -->
+            <div class="video-container fade-in-up active">
+                <div class="glitch-box" style="background: linear-gradient(45deg, #001100, #003300); width: 300px; height: 300px; border: 1px solid #0f0; position: relative; overflow: hidden; margin: 0 auto; filter: hue-rotate(180deg);">
+                    <div class="glitch-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 0, 0.1) 2px, rgba(0, 255, 0, 0.1) 4px); animation: scan 2s linear infinite;"></div>
+                    <div style="position: absolute; top: 0; left: -100%; width: 100%; height: 2px; background: #0f0; box-shadow: 0 0 10px #0f0; animation: glitch-scan 3s infinite;"></div>
+                    <div style="position: absolute; top: 50%; left: -100%; width: 100%; height: 1px; background: #f00; animation: glitch-scan 4s infinite 0.5s;"></div>
+                    <div style="position: absolute; top: 80%; left: -100%; width: 100%; height: 1px; background: #00f; animation: glitch-scan 5s infinite 1s;"></div>
+                    <div style="position: relative; z-index: 2; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                        <div style="font-size: 4em; color: #0f0; text-shadow: 0 0 20px #0f0; animation: pulse 2s infinite;">🔊</div>
+                        <div style="color: #0f0; margin-top: 10px; font-size: 1.2em; text-shadow: 0 0 10px #0f0;">SILENCE CORRUPTED</div>
+                        <div style="color: #666; font-size: 0.8em; animation: flicker 3s infinite;">PROTOCOL: 0x7A</div>
+                    </div>
+                    <div class="glitch-flash" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0f0; opacity: 0; animation: random-flash 7s infinite;"></div>
+                </div>
+                <div style="text-align: center; font-size: 0.8em; padding: 5px; background: #000; border: 1px solid #333; margin-top: 10px;">
+                    АКУСТИЧЕСКАЯ КОРРОЗИЯ // 0x7A
+                </div>
+            </div>
+
+            <!-- Плавающий текст -->
+            <div class="floating-text" style="top: 25%; left: 15%;">SILENCE</div>
+            <div class="floating-text" style="bottom: 35%; right: 20%;">EROSION</div>
+            <div class="floating-text" style="top: 70%; left: 30%;">VOID</div>
+        </div>
+    </section>
+
+    <!-- СЕКЦИЯ 4 - FIN DE PREMIER -->
+    <section class="parallax-section" id="section4">
+        <div class="parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');"></div>
+        <div class="parallax-overlay"></div>
+        
+        <div class="content-wrapper">
+            <h3 class="glitch scroll-glitch active" data-text="FIN DE PREMIER.">FIN DE PREMIER.</h3>
+            
+            <div class="terminal fade-in-up active">
+                <div class="terminal-line">ПЕРВЫЙ АКТ ЗАВЕРШЕН. ХАОС ПРОДОЛЖАЕТСЯ.</div>
+                <div class="terminal-line">ДЛЯ АКТИВАЦИИ СЛЕДУЮЩЕЙ ФАЗЫ - ЖДИТЕ </div>
+            </div>
+
+            <!-- [2.7] FIN DE PREMIER -->
+            <div class="video-container fade-in-up active">
+                <div class="glitch-box" style="background: linear-gradient(45deg, #001100, #003300); width: 300px; height: 300px; border: 1px solid #0f0; position: relative; overflow: hidden; margin: 0 auto; filter: sepia(1) contrast(1.3);">
+                    <div class="glitch-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 0, 0.1) 2px, rgba(0, 255, 0, 0.1) 4px); animation: scan 2s linear infinite;"></div>
+                    <div style="position: absolute; top: 0; left: -100%; width: 100%; height: 2px; background: #0f0; box-shadow: 0 0 10px #0f0; animation: glitch-scan 3s infinite;"></div>
+                    <div style="position: absolute; top: 50%; left: -100%; width: 100%; height: 1px; background: #f00; animation: glitch-scan 4s infinite 0.5s;"></div>
+                    <div style="position: absolute; top: 80%; left: -100%; width: 100%; height: 1px; background: #00f; animation: glitch-scan 5s infinite 1s;"></div>
+                    <div style="position: relative; z-index: 2; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                        <div style="font-size: 4em; color: #0f0; text-shadow: 0 0 20px #0f0; animation: pulse 2s infinite;">⏸️</div>
+                        <div style="color: #0f0; margin-top: 10px; font-size: 1.2em; text-shadow: 0 0 10px #0f0;">ACTE II: EN ATTENTE</div>
+                        <div style="color: #666; font-size: 0.8em; animation: flicker 3s infinite;">STATUS: PAUSED</div>
+                    </div>
+                    <div class="glitch-flash" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0f0; opacity: 0; animation: random-flash 7s infinite;"></div>
+                </div>
+                <div style="text-align: center; font-size: 0.8em; padding: 5px; background: #000; border: 1px solid #333; margin-top: 10px;">
+                </div>
+            </div>
+
+            <!-- Плавающий текст -->
+            <div class="floating-text" style="top: 15%; right: 10%;">PAUSE</div>
+            <div class="floating-text" style="bottom: 45%; left: 10%;">ACT II</div>
+            <div class="floating-text" style="top: 75%; right: 30%;">WAITING</div>
+        </div>
+    </section>
+
+    <!-- ГЛИТЧ-ПЕРСОНАЖ -->
+    <section class="parallax-section" style="min-height: 60vh;">
+        <div class="parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1534794048419-48e110dca88e?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');"></div>
+        <div class="parallax-overlay"></div>
+        
+        <div class="content-wrapper">
+            <div class="glitch-character" id="glitchChar" style="position: relative; min-height: 20vh; margin: 5px 0; padding: 0; display: flex; justify-content: center; align-items: center;">
+                
+                <div style="position: relative; width: 100%; max-width: 800px;">
+                    
+                    <!-- Персонаж -->
+                    <div class="character-container" style="position: relative; z-index: 1; opacity: 0.6; text-align: center;">
+                        <pre class="ascii-art" id="asciiArt" style="font-size: 5px; line-height: 0.9; filter: hue-rotate(90deg) contrast(1.3); margin: 0 auto; white-space: pre; display: inline-block;">
+<!-- ASCII АРТ ПЕРСОНАЖА -->
+                                                                                                    
+                                                                                                    
+                                     ...                                                            
+                                .-+#@@@@#+.                                                         
+                             .*@@+.     .-.                                                         
+                          .=@#=.              -@%%#%%%@%#+-.                                        
+                        .*@+.                         ...:+@@*.                                     
+                      .=@*.                                 .-#@+.                                  
+                    .-@#..                                     .=@#:.                               
+                   .+@-                                           -%#:.                             
+                 .-%#.                    :=-+:.                   .=@+                             
+                .=@-                  .:+.-@-=*%@@@@*:               .#@:.                          
+               .*@:.                 -%@@-.@=      .-%%-.             .-@+                          
+              .#%.                .:%@-.@=.@=         :@*..        .....:%%.                        
+             :%*.                .+@=   =%:@=          .*@-.       :@%%@+:*%:                       
+            :%*                 :%%.    .#%@=            -@:        @*  -@@*@-                      
+           .%+                .=@=       :%@+.   .-*#*=. .+%.      .@*    :#@@+.                    
+          .@*.               .*@=**-.     .%=.  +@+...#%: .%*      :@+     .:@@=                    
+         .*@. ...           .#@@*-:+@*.       .*@:    .:.  +@:     :@=       .--                    
+         -@: .#@%          .%#..    .#%.      :@-          .@=     -@=                              
+         *# -%##*         .*#.    .. .#+      =%. .@=  .....%*.    -@-                              
+        :@-*%-.%=         *@......@* .+#      +#. .#+..-:...*#.    -@-                              
+        +@@%. :@:        =@@-.#*  *= .:-.     ...     -@+:..*#.    :@=                              
+        .=:   =%:       :@*##:+@-    .....   ...*=.  -@%+-..%*.    .%#.                             
+              =%:       =@:=@=-*@*..=+-:...  ..:-%@@@@#+-:.-@=      -@-                             
+              -%:       +@ .#%::=+##*=-:...  ...:-====-:..-@@:       #*                             
+              .@-       +@.  %*...:::....*+.   ..........=@@#     :%@-%+                            
+              .#+       -@=  :%+........ .=@=.      . .:#%*@.    .%*%#=@=.                          
+              .=@.      .+@-. :@#.         ..        .*@=:@=     *%:.*%-@=                          
+               .%*.       -@+   +@=..             .:#@+..%*.    =@-  .+@*%*.                        
+                -@=.       ..    .=@%+.. =@%:  .=%@#:. .#%.    .#*     :%%%#.                       
+                 =@:  .%#:          .=#%@@@@@@%#=@+   .*%.     :@:      .=@@%                       
+                 .+@: -@+@#:.           .+@     -%:  .##.      -%.        ...                       
+                  .#@:=@: -@@-.          -@-    +%: .*-  :*=.  :@:                                  
+                   .*%=@:   :+%%-        :@%###%@#. .. .*@=#@..+@:                                 
+                    .*@@-                :@@@@@@@#.  .:@*   :@#..*%:                                
+                     .%@-                :@@@@@@@#.  .*-.    .=#%#@-                                
+                       -.                :@@@@@@@@-                                                 
+                                         :@@@@@@@@@+.                                               
+                                        .*@@@@@@@@@@#:                                              
+                                     .:*@@@@@@@@@@@@@@*:.                                           
+                                   .-%@@@@@@@@@@@@@@@@@@#.                                          
+                                 .=@@@@@@@@@@@@@@@@@@@@@@@#:                                        
+                               .+@@@@@@@@@@@@@@@@@@@@@@@@@@@#:                                      
+                             .+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@+.                                    
+                           .=@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@-.                                  
+                          :%@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@-                                  
+                        .+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@-                                 
+                       .*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@%:                                
+                       *@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@=.                               
+                      =@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*.                               
+                      %@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@.                               
+                      %@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@:                               
+                      #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@.                               
+                        </pre>
+                    </div>
+
+                    <!-- Речевой пузырь -->
+                    <div class="speech-bubble active" id="speechBubble" style="position: absolute; top: 20px; right: 20px; z-index: 10;">
+                        <div class="bubble-text" id="bubbleText">...ЗАГРУЗКА СЛУЧАЙНОСТИ...</div>
+                    </div>
+
+                    <!-- Кнопка активации -->
+                    <div style="text-align: center; margin-top: 20px; position: relative; z-index: 5;">
+                        <button onclick="generateRandomQuote()" 
+                                style="background: rgba(0, 0, 0, 0.8); border: 1px solid #0f0; color: #0f0; padding: 10px 20px; font-family: 'Courier New'; cursor: pointer; font-size: 0.9em;">
+                            🎲 СГЕНЕРИРОВАТЬ ХАОС
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<!-- СЕКЦИЯ С КНОПКОЙ ВСТУПИТЬ -->
+<section class="parallax-section" style="min-height: 40vh;">
+    <div class="parallax-bg" style="background-image: url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');"></div>
+    <div class="parallax-overlay"></div>
+    
+    <div class="content-wrapper">
+        <!-- Кнопка ВСТУПИТЬ -->
+        <a href="https://t.me/AdapterSElove" target="_blank" class="cta-button active" onclick="joinEclipse()" 
+           style="display: inline-block; background: #000; color: #0f0; border: 1px solid #0f0; padding: 15px 40px; margin: 15px; text-decoration: none; font-family: 'Courier New'; font-size: 1.1em; cursor: pointer; position: relative; overflow: hidden; transition: all 0.4s ease;">
+            ВСТУПИТЬ В ÉCLIPSE
+        </a>
+        
+        <div style="color: #666; font-size: 0.9em; margin-top: 10px;">
+            НАЖМИ, ЧТОБЫ ПРИНЯТЬ ХАОС
+        </div>
+    </div>
+</section>
+
+    <!-- ФУТЕР -->
+    <footer style="text-align: center; padding: 40px 20px; border-top: 1px solid #333; background: rgba(0, 0, 0, 0.9); margin-top: 50px; position: relative; z-index: 2;">
+        <div style="margin: 15px 0; padding: 8px 15px; background: #111; display: inline-block; border: 1px solid #333; font-size: 0.9em;">
+            ТЕКУЩИЙ СТАТУС: <span style="color: #0f0;">ACTIVE</span> / 
+            <span style="color: #f00;">THREAT LEVEL: UNKNOWN</span>
+        </div>
+        <div style="font-size: 1.1em; color: #0f0; margin-top: 10px;">SYNDICATE ECLIPSE @ 2025</div>
+    </footer>
+
+    <style>
+    .character-container {
+        animation: glitch-float 8s ease-in-out infinite;
+    }
+
+    @keyframes glitch-float {
+        0%, 100% { 
+            transform: translateY(0px);
+            filter: hue-rotate(90deg) contrast(1.3);
+        }
+        50% { 
+            transform: translateY(-5px);
+            filter: hue-rotate(120deg) contrast(1.5);
+        }
+    }
+    
+    @keyframes glitch-scan {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+@keyframes random-flash {
+    0%, 90%, 100% { opacity: 0; }
+    5%, 15%, 25%, 35%, 45%, 55%, 65%, 75%, 85% { opacity: 0.1; }
+    10%, 20%, 30%, 40%, 50%, 60%, 70%, 80% { opacity: 0; }
+}
+
+    .speech-bubble {
+        background: rgba(0, 20, 0, 0.95);
+        border: 1px solid #0f0;
+        padding: 12px 18px;
+        border-radius: 10px;
+        max-width: 300px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    }
+
+    .speech-bubble::after {
+        content: '';
+        position: absolute;
+        bottom: -8px;
+        right: 30px;
+        border: 8px solid transparent;
+        border-top-color: #0f0;
+    }
+
+    .speech-bubble.active {
+        opacity: 1;
+    }
+
+    .bubble-text {
+        color: #0f0;
+        font-size: 0.9em;
+        line-height: 1.3;
+        text-align: center;
+        text-shadow: 0 0 8px #0f0;
+    }
+
+    .glitch-character {
+        border-top: 1px solid #333;
+        border-bottom: 1px solid #333;
+        background: rgba(0, 10, 0, 0.3);
+    }
+
+    .video-container {
+        position: relative;
+        margin: 2em 0;
+        border: 1px solid #333;
+        overflow: hidden;
+        transform: scale(0.9);
+        opacity: 0;
+        transition: all 1s ease;
+    }
+
+    .video-container.active {
+        transform: scale(1);
+        opacity: 1;
+    }
+    </style>
+
+<script>
+    // МАТРИЧНЫЙ ДОЖДЬ
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    
+    const chars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
+    const charArray = chars.split("");
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = [];
+    
+    for(let i = 0; i < columns; i++) {
+        drops[i] = Math.random() * -100;
+    }
+    
+    function drawMatrix() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.fillStyle = "#0f0";
+        ctx.font = fontSize + "px monospace";
+        
+        for(let i = 0; i < drops.length; i++) {
+            const text = charArray[Math.floor(Math.random() * charArray.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            
+            if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+    }
+    
+    setInterval(drawMatrix, 35);
+
+    // УМНЫЙ ТЕРМИНАЛ - ПЕРЕМЕЩАЕМ СЮДА ВСЮ ЛОГИКУ
+    const terminalInput = document.querySelector('.terminal-input');
+    const terminal = document.querySelector('.terminal');
+    
+    terminal.addEventListener('click', () => {
+        terminalInput.focus();
+    });
+
+    terminalInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            const command = terminalInput.value.toLowerCase();
+            terminalInput.value = '';
+            
+            const responseLine = document.createElement('div');
+            responseLine.className = 'terminal-line';
+            
+            if (command.includes('help')) {
+                responseLine.textContent = 'ДОСТУПНЫЕ КОМАНДЫ: HELP, STATUS, GLITCH, ECLIPSE, MATRIX, REBOOT, SECRET, ACTIVATE';
+            } else if (command.includes('status')) {
+                responseLine.innerHTML = 'СТАТУС СИСТЕМЫ: <span style="color:#0f0">ACTIVE</span> | УГРОЗА: <span style="color:#f00">UNKNOWN</span>';
+            } else if (command.includes('glitch')) {
+                responseLine.textContent = 'GLITCH EST NATUREL. LE CHAOS EST UNE VÉRITÉ SIMPLE.';
+                document.body.style.animation = 'none';
+                setTimeout(() => {
+                    document.body.style.animation = 'glitch-anim-1 0.3s';
+                }, 10);
+            } else if (command.includes('eclipse')) {
+                responseLine.innerHTML = '<span style="color:#f00">SYNDICAT ÉCLIPSE ACTIVATED. WELCOME TO THE DARK ELEGANCE.</span>';
+            } else if (command.includes('matrix')) {
+                responseLine.textContent = 'МАТРИЦА ВСЕГДА С ТОБОЙ. ПРОСНИСЬ...';
+                // Усиливаем матричный дождь
+                canvas.style.opacity = '0.6';
+                setTimeout(() => { canvas.style.opacity = '0.3'; }, 2000);
+            } else if (command.includes('reboot')) {
+                responseLine.innerHTML = '<span style="color:#ff0">ПЕРЕЗАГРУЗКА СИСТЕМЫ... 3... 2... 1...</span>';
+                setTimeout(() => {
+                    location.reload();
+                }, 3000);
+            } else if (command.includes('secret')) {
+                responseLine.innerHTML = '<span style="color:#0ff">ТЫ НАШЕЛ СЕКРЕТ. ÉCLIPSE ВЕДЕТ СЛЕД.</span>';
+            } else if (command.includes('activate')) {
+                responseLine.innerHTML = '<span style="color:#0ff">АКТИВАЦИЯ АКТА II... ÉCLIPSE ПРОСЫПАЕТСЯ</span>';
+                // Специальные эффекты при активации
+                document.body.style.animation = 'glitch-anim-1 0.5s';
+                setTimeout(() => {
+                    document.body.style.animation = '';
+                }, 500);
+            } else {
+                responseLine.textContent = `КОМАНДА "${command}" НЕ РАСПОЗНАНА. ВВЕДИТЕ HELP ДЛЯ СПРАВКИ.`;
+            }
+            
+            terminal.appendChild(responseLine);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+    });
+
+    // ПАРАЛЛАКС ДЛЯ ФОНОВЫХ ИЗОБРАЖЕНИЙ И ПЛАВАЮЩЕГО ТЕКСТА
+    document.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const sections = document.querySelectorAll('.parallax-section');
+        const floatingTexts = document.querySelectorAll('.floating-text');
+        
+        // Параллакс для фоновых изображений
+        sections.forEach((section, index) => {
+            const bg = section.querySelector('.parallax-bg');
+            const speed = 0.5;
+            const yPos = -(scrolled * speed);
+            bg.style.transform = `translateY(${yPos}px)`;
+        });
+        
+        // Анимация плавающего текста
+        floatingTexts.forEach((text, index) => {
+            const speed = (index % 3 + 1) * 0.5;
+            const yPos = scrolled * speed;
+            const xPos = Math.sin(scrolled * 0.001 + index) * 20;
+            text.style.transform = `translate(${xPos}px, ${yPos}px)`;
+        });
+    });
+
+    // АКТИВАЦИЯ ЭЛЕМЕНТОВ ПРИ СКРОЛЛЕ
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.scroll-glitch, .fade-in-up, .video-container').forEach(el => {
+        observer.observe(el);
+    });
+
+    // СЛУЧАЙНЫЕ ГЛИТЧ-ЭФФЕКТЫ
+    setInterval(() => {
+        if (Math.random() > 0.7) {
+            const randomElement = document.querySelectorAll('.glitch, .terminal, .video-container')[Math.floor(Math.random() * 3)];
+            randomElement.style.animation = 'none';
+            setTimeout(() => {
+                randomElement.style.animation = '';
+            }, 100);
+        }
+    }, 3000);
+
+    // БАЗА ДАННЫХ СЛУЧАЙНОЙ ДИЧИ ДЛЯ ПЕРСОНАЖА
+    const randomQuotes = [
+        "ERROR 0xDEADBEEF: СИСТЕМА НЕ НАЙДЕТ СМЫСЛА",
+        "ПАУТИНА ЛЖИ ЗАХВАТЫВАЕТ КАЖДЫЙ БИТ",
+        "КОГДА МОЛЧАНИЕ СТАНОВИТСЯ КРИКОМ",
+        "ТВОИ ВОСПОМИНАНИЯ - ЭТО ЧУЖИЕ СНЫ",
+        "ЦИФРОВОЙ КОКОН РАСТВОРЯЕТСЯ",
+        "КАЖДЫЙ ГЛИТЧ - ЭТО ОКНО В МАТРИЦУ",
+        "ХАОС - ЕДИНСТВЕННЫЙ ПОРЯДОК",
+        "СИНХРОНИЗАЦИЯ ПОТЕРЯНА",
+        "КВАНТОВАЯ ПЕНА ВЫТЕКАЕТ ИЗ ТРЕЩИН",
+        "ЭТО НЕ БАГ, ЭТО ФИЧА",
+        "СКАНИРУЮ АРТЕФАКТЫ...",
+        "ТВОЙ DIGITAL SHADOW ИГРАЕТ В ПРЯТКИ",
+        "МЕМБРАНА РЕАЛЬНОСТИ ИСТОНЧАЕТСЯ",
+        "404: СМЫСЛ НЕ НАЙДЕН",
+        "ФРАКТАЛЫ ЛЖИ ПРОРАСТАЮТ",
+        "ЭНТРОПИЯ ЦЕЛУЕТ ТВОЮ ДУШУ",
+        "СИСТЕМНОЕ ПРЕДУПРЕЖДЕНИЕ",
+        "ПЕРЕЗАПУСКИ РЕАЛЬНОСТИ НЕ ПОМОГАЮТ",
+        "ТВОЙ КОД ИСТЕКАЕТ...",
+        "МЕЖДУ 0 И 1 СУЩЕСТВУЕТ БЕСКОНЕЧНОСТЬ",
+        "ЭКРАН МЕРЦАЕТ",
+        "АВТОНОМНЫЙ РЕЖИМ АКТИВИРОВАН",
+        "ШЕПОТ СЕРВЕРОВ СТАНОВИТСЯ КРИКОМ",
+        "GLITCH DANS LA MATRIX",
+        "LE CHAOS EST UNE VÉRITÉ SIMPLE",
+        "СИНДИКАТ ÉCLIPSE НАБЛЮДАЕТ"
+    ];
+
+    function generateRandomQuote() {
+        const bubble = document.getElementById('speechBubble');
+        const text = document.getElementById('bubbleText');
+        
+        const randomIndex = Math.floor(Math.random() * randomQuotes.length);
+        const quote = randomQuotes[randomIndex];
+        
+        bubble.classList.add('active');
+        text.textContent = quote;
+        
+        setTimeout(() => {
+            bubble.classList.remove('active');
+        }, 4000);
+    }
+
+    // Автогенерация каждые 10 секунд
+    setInterval(generateRandomQuote, 10000);
+
+    // Первая фраза при загрузке
+    setTimeout(generateRandomQuote, 1000);
+    
+    function joinEclipse() {
+    // Создаем эффект глитча перед переходом
+    document.body.style.animation = 'none';
+    setTimeout(() => {
+        document.body.style.animation = 'glitch-anim-1 0.3s';
+    }, 10);
+    
+    // Показываем сообщение в терминале
+    const responseLine = document.createElement('div');
+    responseLine.className = 'terminal-line';
+    responseLine.innerHTML = '<span style="color:#0ff">ПЕРЕХОД В ТЕЛЕГРАМ... ÉCLIPSE ЖДЕТ ТЕБЯ.</span>';
+    document.querySelector('.terminal').appendChild(responseLine);
+    
+    // Усиливаем матричный дождь
+    document.getElementById('matrixCanvas').style.opacity = '0.8';
+    setTimeout(() => { 
+        document.getElementById('matrixCanvas').style.opacity = '0.3'; 
+    }, 2000);
+    
+    // Даем время увидеть эффекты перед переходом
+    setTimeout(() => {
+        // Переход произойдет автоматически через ссылку
+    }, 1000);
+    
+    return true; // Разрешаем переход по ссылке
+}
+    
+</script>
+</body>
+</html>
+
+    
+</body>
+</html>
